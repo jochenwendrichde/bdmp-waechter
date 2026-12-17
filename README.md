@@ -7,6 +7,12 @@ auf **„Anmeldung offen"** springt. RO-Voranmeldung zählt nicht.
 Eingeloggt, weil die öffentliche Ansicht teils „Anmeldung offen" zeigt,
 obwohl erst die RO-Voranmeldung läuft.
 
+## Takt
+GitHubs Zeitplan läuft nur alle paar Stunden. Deshalb startet sich der Workflow
+nach jedem Lauf selbst neu, mit 10 Minuten Pause über das Environment `takt`
+(Settings → Environments, Wait timer). Der Cron bleibt als Sicherheitsnetz.
+Anhalten: Actions → Workflow → *Disable workflow* und den wartenden Lauf abbrechen.
+
 ## Einrichtung
 - GitHub → Settings → Secrets and variables → Actions → *New repository secret*:
   `BDMP_KENNUNG` = deine BDMP-Zugangskennung.

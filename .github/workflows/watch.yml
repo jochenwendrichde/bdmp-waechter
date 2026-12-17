@@ -2,13 +2,16 @@ name: BDMP-Wächter Marsberg
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # alle 10 Minuten
+    - cron: "*/10 * * * *"   # nur Sicherheitsnetz: GitHub startet das oft erst nach Stunden
   workflow_dispatch:
 
 permissions:
   contents: write
 
-concurrency: watch
+# Es darf nur eine Kette laufen: ein neuer Lauf ersetzt den wartenden.
+concurrency:
+  group: watch
+  cancel-in-progress: true
 
 jobs:
   watch:
@@ -28,3 +31,19 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add state.json || exit 0
           git diff --cached --quiet || (git commit -m "Stand aktualisiert" && git push)
+
+  # Takt: Environment "takt" hat 10 Minuten Wait-Timer (belegt keinen Runner),
+  # danach startet sich der Workflow selbst neu. Auch nach einem Fehler.
+  naechster:
+    needs: watch
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: takt
+    permissions:
+      actions: write
+    steps:
+      - name: Nächsten Lauf starten
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run watch.yml --repo "$GITHUB_REPOSITORY" --ref main
