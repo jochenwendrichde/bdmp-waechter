@@ -8,10 +8,10 @@ on:
 permissions:
   contents: write
 
-# Es darf nur eine Kette laufen: ein neuer Lauf ersetzt den wartenden.
+# Es darf nur eine Kette laufen: ein neuer Lauf stellt sich hinten an.
 concurrency:
   group: watch
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   watch:
